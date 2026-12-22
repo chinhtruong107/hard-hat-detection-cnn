@@ -20,30 +20,30 @@
  "he_thong": {
   "khong_mu": 731,
   "tim_thay": 625,
-  "bat": 605,
+  "bat": 614,
   "co_mu": 1848,
   "co_mu_tim_thay": 1678,
-  "bao_nham": 15,
-  "bao_thua": 79,
-  "anh_bao_nham": 74,
-  "recall": 0.8276333789329685,
-  "precision": 0.8655221745350501
+  "bao_nham": 16,
+  "bao_thua": 82,
+  "anh_bao_nham": 82,
+  "recall": 0.8399452804377565,
+  "precision": 0.8623595505617978
  },
  "he_thong_theo_co": {
   "16 – 23": {
    "khong_mu": 214,
-   "bat": 167,
-   "recall": 0.780373831775701
+   "bat": 166,
+   "recall": 0.7757009345794392
   },
   "24 – 39": {
    "khong_mu": 350,
-   "bat": 298,
-   "recall": 0.8514285714285714
+   "bat": 306,
+   "recall": 0.8742857142857143
   },
   "từ 40": {
    "khong_mu": 167,
-   "bat": 140,
-   "recall": 0.8383233532934131
+   "bat": 142,
+   "recall": 0.8502994011976048
   }
  },
  "tham_so": 3161797,

@@ -5,7 +5,8 @@
 
 Mọi thứ chạy trên máy này; ảnh không được lưu lại và không gửi đi đâu.
 Đường đi của một ảnh: tìm đầu người (tim_dau.keras) -> cắt ô vuông 64 × 64 như lúc học
--> CNN (cnn_mu_bao_ho.keras) cho xác suất KHÔNG đội mũ.
+-> CNN (cnn_web.keras) cho xác suất KHÔNG đội mũ. Bản này cùng cấu trúc với CNN trong notebook nhưng
+học thêm nhiều kiểu ánh sáng để dùng được với webcam trong nhà, xem hoc_cnn_web.py.
 """
 import importlib.util
 import io
@@ -42,13 +43,11 @@ Image.MAX_IMAGE_PIXELS = 80_000_000
 
 class HeThong:
     def __init__(self):
-        with open(os.path.join(GOC, "ket_qua", "ket_qua.json"), encoding="utf-8") as f:
-            kq = json.load(f)
+        with open(os.path.join(GOC, "ket_qua", "cnn_web.json"), encoding="utf-8") as f:
+            self.nguong = json.load(f)["nguong"]
         with open(os.path.join(GOC, "ket_qua", "tim_dau.json"), encoding="utf-8") as f:
             tim = json.load(f)
-        self.nguong = kq["nguong"]
-        self.co, self.xam = kq["chon"]["co"], kq["chon"]["xam"]
-        self.phan_loai = keras.models.load_model(os.path.join(GOC, "cnn_mu_bao_ho.keras"), compile=False)
+        self.phan_loai = keras.models.load_model(os.path.join(GOC, "cnn_web.keras"), compile=False)
         self.tim = td.TimDau(tim["nguong_tim"])
         self.khoa = threading.Lock()                   # mỗi lúc một ảnh đi qua mạng
         self.nhan_dien(Image.new("RGB", (640, 480), td.NEN), False)   # chạy nháp một lần cho nóng máy
@@ -63,10 +62,7 @@ class HeThong:
             if len(k):
                 vung = (0, 0, *anh.size)
                 dau = [anh.crop(txl.o_vuong(*v[:4], vung)).resize((txl.CO_LUU, txl.CO_LUU), Image.BILINEAR) for v in k]
-                if self.xam:
-                    dau = [d.convert("L") for d in dau]
-                x = np.stack([np.asarray(d.resize((self.co, self.co), Image.BILINEAR)) for d in dau])
-                x = x[..., None] if self.xam else x
+                x = np.stack([np.asarray(d) for d in dau])
                 them = -len(x) % 8                     # đủ bội số của 8 để nền JAX không phải biên dịch lại
                 x = np.concatenate([x, np.zeros((them, *x.shape[1:]), "uint8")])
                 p = np.asarray(self.phan_loai.predict_on_batch(x)).ravel()[:len(k)]

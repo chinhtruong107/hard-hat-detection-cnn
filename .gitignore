@@ -29,3 +29,6 @@ desktop.ini
 
 # Báo cáo Word: có họ tên, mã sinh viên ở trang bìa
 *.docx
+
+# Ghi chú thiết kế, chỉ để trên máy
+ghi_chu/

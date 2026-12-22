@@ -188,14 +188,14 @@ def cham(ds, tim, ng):
 
 
 def do_he_thong():
-    KQ = json.load(open(os.path.join(GOC, "ket_qua", "ket_qua.json"), encoding="utf-8"))
+    """Chấm đúng bộ mà trang web dùng: tim_dau.keras rồi cnn_web.keras."""
+    KQ = json.load(open(os.path.join(GOC, "ket_qua", "cnn_web.json"), encoding="utf-8"))
     if keras.backend.backend() == "torch":
         import torch
         torch.backends.cudnn.allow_tf32 = False        # chấm điểm thì tính đủ 32 bit, giống notebook
-    ng_mu, co_anh = KQ["nguong"], KQ["chon"]["co"]
-    assert not KQ["chon"]["xam"]
+    ng_mu = KQ["nguong"]
     mang = keras.models.load_model(td.FILE_TIM, compile=False)
-    phan_loai = keras.models.load_model(os.path.join(GOC, "cnn_mu_bao_ho.keras"), compile=False)
+    phan_loai = keras.models.load_model(os.path.join(GOC, "cnn_web.keras"), compile=False)
 
     ktra = doc_du_lieu("kiem_tra")
     tim = tim_het(mang, ktra)
@@ -213,8 +213,7 @@ def do_he_thong():
         vung = (0, 0, *anh.size)
         p = np.zeros(0)
         if len(k):
-            dau = [np.asarray(anh.crop(txl.o_vuong(*v[:4], vung)).resize((txl.CO_LUU, txl.CO_LUU), Image.BILINEAR)
-                              .resize((co_anh, co_anh), Image.BILINEAR)) for v in k]
+            dau = [np.asarray(anh.crop(txl.o_vuong(*v[:4], vung)).resize((txl.CO_LUU, txl.CO_LUU), Image.BILINEAR)) for v in k]
             p = np.asarray(phan_loai.predict_on_batch(np.stack(dau))).ravel()
         g = ghep(k, o)
         bao = p >= ng_mu
