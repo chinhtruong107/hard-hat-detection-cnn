@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhận biết mũ bảo hộ</title>
+<style>
+:root{color-scheme:light;--nen:#f3f5f7;--giay:#fff;--muc:#14181d;--nhat:#5a6572;--ke:#d9dee4;--xanh:#1f6fd1;--do:#d3271c;--donen:#fdeae8;--luc:#0b7d32;--lucnen:#e5f5ea;--toi:#1c2127}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--xanh);outline-offset:2px}
+.trang{max-width:1360px;margin:0 auto;padding:20px clamp(16px,3vw,36px) 36px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:18px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.12;font-weight:700;letter-spacing:-.01em;margin:0;flex:1 1 320px}
+.chon{display:flex;background:var(--ke);border-radius:12px;padding:4px}
+.chon button{border:0;background:none;min-height:44px;padding:0 20px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--nhat)}
+.chon button[aria-selected=true]{background:var(--giay);color:var(--muc);box-shadow:0 1px 3px #0002}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
+
+.khung{position:relative;background:var(--toi);border-radius:16px;overflow:hidden;display:grid;place-items:center;min-height:min(62vh,560px)}
+.khung canvas,.khung video{display:block}
+@media(max-width:600px){.khung{min-height:250px}}
+.canh{position:relative;line-height:0}
+.canh .phu{position:absolute;inset:0;width:100%;height:100%}
+.khung.keo{outline:4px dashed #fff;outline-offset:-14px}
+.moi{color:#fff;text-align:center;padding:36px 24px;max-width:460px}
+.moi p{margin:0 0 20px;color:#c4ccd6}
+.moi b{display:block;font-size:24px;line-height:1.25;margin-bottom:8px;color:#fff}
+.nut{min-height:46px;border:0;border-radius:11px;padding:0 22px;font-weight:600;cursor:pointer;background:var(--xanh);color:#fff}
+.nut:hover{background:#185db2}
+.nut.phu2{background:var(--giay);color:var(--muc);border:1px solid var(--ke)}
+.nut.phu2:hover{background:#eef1f4}
+.nut:disabled{opacity:.5;cursor:default}
+.ban{position:absolute;left:14px;bottom:14px;background:#000b;color:#fff;border-radius:8px;padding:5px 12px;font-size:14px}
+
+.duoi{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.duoi select{min-height:46px;border-radius:11px;border:1px solid var(--ke);background:var(--giay);padding:0 12px;max-width:100%}
+.mau{margin-top:18px}
+.mau h2,.phai h2{font-size:15px;font-weight:600;margin:0 0 8px;color:var(--nhat)}
+.mau div{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.mau button{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--ke);aspect-ratio:4/3}
+.mau img{width:100%;height:100%;object-fit:cover;display:block}
+.mau button:hover{box-shadow:0 0 0 3px var(--xanh)}
+
+.phai{display:grid;gap:16px}
+.the{background:var(--giay);border-radius:16px;padding:18px 20px}
+.kl{transition:background .15s}
+.kl strong{display:block;font-size:25px;line-height:1.2}
+.kl p{margin:6px 0 0;color:var(--nhat)}
+.kl.do{background:var(--donen)}.kl.do strong{color:var(--do)}
+.kl.cam{background:#fdf0e1}.kl.cam strong{color:#b35300}
+.kl.luc{background:var(--lucnen)}.kl.luc strong{color:var(--luc)}
+.dem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dem div{background:#ffffffb8;border-radius:10px;padding:8px 12px}
+.dem span{display:block;font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.dem small{font-size:14px;color:var(--nhat)}
+.nguoi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;max-height:330px;overflow:auto}
+.nguoi li{text-align:center;font-size:13px;line-height:1.3}
+.nguoi canvas{width:100%;aspect-ratio:1;border-radius:9px;border:3px solid var(--nhat);display:block;margin-bottom:4px;background:var(--ke)}
+.nguoi .s canvas{border-color:#b35300}.nguoi .s b{color:#b35300}
+.nguoi .k canvas{border-color:var(--do)}.nguoi .c canvas{border-color:var(--luc)}
+.nguoi .k b{color:var(--do)}.nguoi .c b{color:var(--luc)}
+.truot label{display:flex;justify-content:space-between;font-weight:600}
+.truot input{width:100%;height:36px;accent-color:var(--xanh)}
+.truot p{margin:2px 0 0;font-size:14px;color:var(--nhat)}
+.truot button{border:0;background:none;color:var(--xanh);font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+.loi{background:var(--donen);color:var(--do);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:600}
+footer{margin-top:22px;color:var(--nhat);font-size:14px;max-width:78ch}
+</style>
+</head>
+<body>
+<div class="trang">
+  <header>
+    <h1>Ai chưa đội mũ bảo hộ?</h1>
+    <div class="chon" role="tablist" aria-label="Nguồn ảnh">
+      <button id="tab-anh" role="tab" aria-selected="true">Ảnh có sẵn</button>
+      <button id="tab-cam" role="tab" aria-selected="false">Camera trực tiếp</button>
+    </div>
+  </header>
+  <p class="loi" id="loi" role="alert" hidden></p>
+  <main>
+    <section aria-label="Hình ảnh">
+      <div class="khung" id="khung">
+        <div class="moi" id="moi-anh"><b>Kéo ảnh vào đây</b><p>hoặc dán ảnh bằng Ctrl + V. Nhận JPG, PNG, WebP.</p><button class="nut" id="mo-tep">Chọn ảnh từ máy</button></div>
+        <div class="moi" id="moi-cam" hidden><b>Nhận diện qua camera</b><p>Trình duyệt sẽ hỏi quyền dùng camera. Hình chỉ được xử lý trên máy này, không lưu lại.</p><button class="nut" id="bat">Bật camera</button></div>
+        <div class="canh" id="canh" hidden><canvas id="anh"></canvas><video id="phim" playsinline muted hidden></video><canvas class="phu" id="phu"></canvas></div>
+        <span class="ban" id="ban" hidden></span>
+      </div>
+      <input type="file" id="tep" accept="image/*" hidden>
+      <div class="duoi" id="duoi-anh" hidden>
+        <button class="nut" id="khac">Chọn ảnh khác</button>
+        <button class="nut phu2" id="luu">Lưu ảnh kết quả</button>
+      </div>
+      <div class="duoi" id="duoi-cam" hidden>
+        <button class="nut phu2" id="tat">Tắt camera</button>
+        <label for="may" hidden>Camera</label><select id="may" aria-label="Chọn camera" hidden></select>
+      </div>
+      <div class="mau" id="mau" hidden><h2>Ảnh thử (lấy từ tập kiểm thử, mạng chưa từng học)</h2><div id="ds-mau"></div></div>
+    </section>
+    <aside class="phai">
+      <div class="the kl" id="kl" aria-live="polite">
+        <strong id="kl-chu">Chưa có ảnh</strong><p id="kl-phu">Chọn một ảnh hoặc bật camera để bắt đầu.</p>
+        <div class="dem" id="dem" hidden><div><span id="so-khong">0</span><small>không mũ</small></div><div><span id="so-lai">0</span><small>xem lại</small></div><div><span id="so-co">0</span><small>có mũ</small></div></div>
+      </div>
+      <div class="the" id="o-nguoi" hidden><h2>Từng người (xác suất không đội mũ)</h2><ul class="nguoi" id="nguoi"></ul></div>
+      <div class="the truot">
+        <label for="nguong"><span>Ngưỡng cảnh báo</span><output id="nguong-so" for="nguong"></output></label>
+        <input type="range" id="nguong" min="0.02" max="0.98" step="0.01">
+        <p>Kéo sang trái: ít bỏ sót hơn nhưng báo nhầm nhiều hơn.</p>
+        <button id="ve-goc">Về mức trong báo cáo</button>
+      </div>
+    </aside>
+  </main>
+  <footer>Kết quả chỉ để hỗ trợ, người phụ trách an toàn vẫn phải xem lại. Đầu người nhỏ hơn 16 điểm ảnh được đánh dấu "quá nhỏ" và không tính vào kết luận. Ảnh và hình camera chỉ xử lý trên máy này.</footer>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DO = '#d3271c', LUC = '#0b7d32', XAM = '#7a8592', CAM = '#b35300';
+const so = v => v.toFixed(2).replace('.', ',');
+let nguong = 0.5, goc = 0.5, che = 'anh', ketQua = null, luong = null, lan = 0, vet = [];
+
+/* ---------- vẽ khung và kết luận ---------- */
+/* k: không mũ · s: dưới ngưỡng nhưng từ 0,5 trở lên, tức mạng nghiêng về "không mũ" mà chưa chắc · c: có mũ · x: quá nhỏ */
+const loai = d => d.nho ? 'x' : d.p >= nguong ? 'k' : d.p >= .5 ? 's' : 'c';
+const TEN = {k: 'không mũ', s: 'xem lại', c: 'có mũ', x: 'quá nhỏ'}, MAU = {k: DO, s: CAM, c: LUC, x: XAM};
+
+/* Phóng hình cho vừa khung xem, giữ tỉ lệ. */
+function vua(el, rong, cao) {
+  const s = Math.min($('khung').clientWidth / rong, Math.max(320, innerHeight * .72) / cao);
+  el.style.width = Math.round(rong * s) + 'px';
+  el.style.height = Math.round(cao * s) + 'px';
+  return s;
+}
+
+/* Vẽ ở cỡ hiển thị (rộng = tiLe × rộng ảnh) để chữ và nét luôn rõ, dù ảnh gốc nhỏ hay lớn. */
+function veKhung(cv, rong, cao, dau, tiLe, net = devicePixelRatio || 1) {
+  cv.width = Math.round(rong * tiLe * net);
+  cv.height = Math.round(cao * tiLe * net);
+  const g = cv.getContext('2d'), W = rong * tiLe, H = cao * tiLe, hc = 21, da = [];
+  g.scale(net, net);
+  g.font = '600 13.5px "Segoe UI",system-ui,sans-serif';
+  g.textBaseline = 'middle';
+  const ds = [...dau].sort((a, b) => (b.nho ? -1 : b.p) - (a.nho ? -1 : a.p)).map(d => ({l: loai(d), p: d.p, x: d.x0 * tiLe, y: d.y0 * tiLe, r: (d.x1 - d.x0) * tiLe, c: (d.y1 - d.y0) * tiLe}));
+  for (const d of ds) {
+    g.strokeStyle = MAU[d.l];
+    g.lineWidth = d.l === 'k' ? 3.5 : 2.5;
+    g.setLineDash(d.l === 'x' ? [5, 4] : []);
+    g.strokeRect(d.x, d.y, d.r, d.c);
+  }
+  for (const d of ds) {                                    /* người không mũ được ghi chữ trước */
+    const cac = d.l === 'x' ? [TEN.x] : d.l === 'c' ? [TEN.c, '✓'] : [`${TEN[d.l]} ${so(d.p)}`, TEN[d.l], d.l === 'k' ? '!' : '?'];
+    tim: for (const chu of cac) {
+      const rc = g.measureText(chu).width + 12;
+      for (const y of [d.y - hc, d.y + d.c, d.y - 2 * hc]) {
+        const o = {x: Math.min(Math.max(0, d.x - 1.5), Math.max(0, W - rc)), y, r: rc, c: hc};
+        if (y < 0 || y + hc > H || da.some(b => o.x < b.x + b.r && b.x < o.x + o.r && o.y < b.y + b.c && b.y < o.y + o.c)) continue;
+        da.push(o);
+        g.fillStyle = MAU[d.l];
+        g.fillRect(o.x, o.y, rc, hc);
+        g.fillStyle = '#fff';
+        g.fillText(chu, o.x + 6, o.y + hc / 2 + .5);
+        break tim;
+      }
+    }
+  }
+}
+
+function ketLuan(dau, chuaChac) {
+  const dem = l => dau.filter(d => loai(d) === l).length, k = dem('k'), s = dem('s'), c = dem('c');
+  $('kl').className = 'the kl ' + (k ? 'do' : s ? 'cam' : c ? 'luc' : '');
+  const chu = k ? `${k} người không đội mũ` : s ? `${s} người cần xem lại` : c ? (c > 1 ? `Cả ${c} người đều đội mũ` : 'Người này có đội mũ') : 'Không thấy ai';
+  if ($('kl-chu').textContent !== chu) $('kl-chu').textContent = chu;
+  $('kl-phu').textContent = k ? 'Cần nhắc nhở và kiểm tra lại bằng mắt.' : s ? 'Mô hình không chắc, hãy nhìn kỹ người có khung cam.' : c ? 'Không có cảnh báo.' : dau.length ? 'Chỉ có đầu người quá nhỏ để kết luận.' : chuaChac || 'Không tìm được đầu người nào trong hình.';
+  $('dem').hidden = !(k + s + c);
+  $('so-khong').textContent = k;
+  $('so-lai').textContent = s;
+  $('so-co').textContent = c;
+}
+
+function veAnh() {
+  if (!ketQua) return;
+  const {hinh, kq} = ketQua, a = $('anh');
+  a.width = kq.rong;
+  a.height = kq.cao;
+  a.getContext('2d').drawImage(hinh, 0, 0, kq.rong, kq.cao);
+  $('canh').hidden = false;
+  veKhung($('phu'), kq.rong, kq.cao, kq.dau, vua(a, kq.rong, kq.cao));
+  ketLuan(kq.dau);
+  const ds = [...kq.dau].sort((u, v) => v.p - u.p);
+  $('o-nguoi').hidden = !ds.length;
+  $('nguoi').replaceChildren(...ds.map(d => {
+    const li = document.createElement('li'), c = document.createElement('canvas'), b = document.createElement('b'), l = loai(d);
+    const s = Math.max(d.x1 - d.x0, d.y1 - d.y0) * 1.2, x = (d.x0 + d.x1 - s) / 2, y = (d.y0 + d.y1 - s) / 2;
+    c.width = c.height = 96;
+    c.getContext('2d').drawImage(a, x, y, s, s, 0, 0, 96, 96);
+    li.className = l;
+    b.textContent = so(d.p);
+    li.append(c, b, document.createElement('br'), TEN[l]);
+    return li;
+  }));
+}
+
+/* ---------- gọi mô hình ---------- */
+function baoLoi(t) { $('loi').textContent = t || ''; $('loi').hidden = !t; }
+
+async function hoi(duong, than) {
+  let r;
+  try { r = await fetch(duong, {method: 'POST', body: than}); }
+  catch { throw Error('Không liên lạc được với chương trình. Kiểm tra cửa sổ web.py còn mở không.'); }
+  const kq = await r.json();
+  if (!r.ok) throw Error(kq.loi);
+  return kq;
+}
+
+async function xemAnh(tep) {
+  if (!tep) return;
+  if (tep.size > 30 * 1024 * 1024) return baoLoi('Ảnh nặng quá 30 MB. Hãy thu nhỏ ảnh rồi thử lại.');
+  const ma = ++lan;
+  baoLoi();
+  if (che !== 'anh') doiChe('anh');
+  $('moi-anh').hidden = true;
+  $('ban').textContent = 'Đang nhận diện…';
+  $('ban').hidden = false;
+  try {
+    const kq = await hoi('/api/anh', tep);
+    const hinh = await createImageBitmap(tep, {imageOrientation: 'from-image'});
+    if (ma !== lan) return;
+    ketQua = {hinh, kq};
+    $('duoi-anh').hidden = false;
+    veAnh();
+    $('ban').textContent = `${kq.dau.length} đầu người · ${kq.ms} ms`;
+  } catch (e) {
+    if (ma !== lan) return;
+    baoLoi(e.message);
+    $('ban').hidden = true;
+    if (!ketQua) $('moi-anh').hidden = false;
+  }
+}
+
+/* ---------- camera ---------- */
+const chong = (a, b) => {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (w <= 0 || h <= 0) return 0;
+  const s = k => (k.x1 - k.x0) * (k.y1 - k.y0);
+  return w * h / (s(a) + s(b) - w * h);
+};
+
+/* Theo từng người qua các hình liên tiếp: xác suất được làm mượt, phải thấy ít nhất 3 hình mới kết luận. */
+function capNhatVet(dau) {
+  const con = [...dau];
+  for (const v of vet) {
+    let j = -1, tot = .25;
+    con.forEach((d, i) => { const c = chong(v, d); if (c > tot) { tot = c; j = i; } });
+    if (j < 0) { v.mat++; continue; }
+    const [d] = con.splice(j, 1);
+    Object.assign(v, d, {p: v.p * .6 + d.p * .4, thay: v.thay + 1, mat: 0});
+  }
+  vet = [...vet.filter(v => v.mat < 3), ...con.map(d => ({...d, thay: 1, mat: 0}))];
+  return vet.filter(v => v.thay >= 3);
+}
+
+/* Không dùng canvas.toBlob: Chrome chỉ nén khi rảnh nên có lúc chờ cả giây mỗi hình. */
+function nenJpeg(cv) {
+  const s = atob(cv.toDataURL('image/jpeg', .88).split(',')[1]), m = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) m[i] = s.charCodeAt(i);
+  return new Blob([m], {type: 'image/jpeg'});
+}
+
+async function batCam(id) {
+  baoLoi();
+  tatCam();
+  const ma = ++lan;
+  try {
+    luong = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}, ...(id ? {deviceId: {exact: id}} : {})}});
+  } catch (e) {
+    return baoLoi(e.name === 'NotAllowedError' ? 'Trình duyệt chưa được phép dùng camera. Bấm biểu tượng ổ khóa cạnh địa chỉ để cho phép.' :
+      e.name === 'NotFoundError' ? 'Máy này không có camera nào.' : e.name === 'NotReadableError' ? 'Camera đang được chương trình khác dùng.' : 'Không mở được camera.');
+  }
+  if (ma !== lan) return luong.getTracks().forEach(t => t.stop());
+  const phim = $('phim');
+  phim.srcObject = luong;
+  await phim.play();
+  $('moi-cam').hidden = true;
+  $('anh').hidden = true;
+  phim.hidden = false;
+  $('canh').hidden = $('ban').hidden = $('duoi-cam').hidden = false;
+  const may = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  $('may').hidden = may.length < 2;
+  $('may').replaceChildren(...may.map((d, i) => new Option(d.label || `Camera ${i + 1}`, d.deviceId, false, d.deviceId === luong.getVideoTracks()[0].getSettings().deviceId)));
+  vet = [];
+  const cv = document.createElement('canvas'), phu = $('phu');
+  let truoc = performance.now(), nhip = 0;
+  while (ma === lan) {
+    const s = Math.min(1, 960 / phim.videoWidth);
+    cv.width = Math.round(phim.videoWidth * s);
+    cv.height = Math.round(phim.videoHeight * s);
+    cv.getContext('2d').drawImage(phim, 0, 0, cv.width, cv.height);
+    const goi = nenJpeg(cv);
+    try {
+      const kq = await hoi('/api/camera', goi);
+      if (ma !== lan) return;
+      const dau = capNhatVet(kq.dau);
+      veKhung(phu, kq.rong, kq.cao, dau, vua(phim, kq.rong, kq.cao));
+      ketLuan(dau, 'Đang tìm người trong hình…');
+      const nay = performance.now();
+      nhip = nhip ? nhip * .8 + 200 / (nay - truoc) : 1000 / (nay - truoc);
+      truoc = nay;
+      $('ban').textContent = `${nhip.toFixed(0)} hình/giây · ${kq.ms} ms mỗi hình`;
+      baoLoi();
+    } catch (e) {
+      if (ma !== lan) return;
+      baoLoi(e.message);
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    await new Promise(r => setTimeout(r, document.hidden ? 500 : 15));
+  }
+}
+
+function tatCam() {
+  lan++;
+  if (luong) luong.getTracks().forEach(t => t.stop());
+  luong = null;
+  $('phim').srcObject = null;
+}
+
+function doiChe(m) {
+  che = m;
+  tatCam();
+  baoLoi();
+  const a = m === 'anh';
+  $('tab-anh').setAttribute('aria-selected', a);
+  $('tab-cam').setAttribute('aria-selected', !a);
+  $('phim').hidden = $('duoi-cam').hidden = true;
+  $('anh').hidden = !a;
+  $('moi-cam').hidden = a;
+  $('moi-anh').hidden = !a || !!ketQua;
+  $('canh').hidden = $('ban').hidden = !(a && ketQua);
+  $('duoi-anh').hidden = !(a && ketQua);
+  $('mau').hidden = !a || !$('ds-mau').children.length;
+  $('o-nguoi').hidden = true;
+  if (a && ketQua) { veAnh(); $('ban').textContent = `${ketQua.kq.dau.length} đầu người · ${ketQua.kq.ms} ms`; }
+  else {
+    $('kl').className = 'the kl';
+    $('kl-chu').textContent = a ? 'Chưa có ảnh' : 'Camera đang tắt';
+    $('kl-phu').textContent = a ? 'Chọn một ảnh hoặc bật camera để bắt đầu.' : 'Bấm "Bật camera" để bắt đầu.';
+    $('dem').hidden = true;
+  }
+}
+
+/* ---------- nút bấm ---------- */
+$('tab-anh').onclick = () => doiChe('anh');
+$('tab-cam').onclick = () => doiChe('cam');
+$('mo-tep').onclick = $('khac').onclick = () => $('tep').click();
+$('tep').onchange = e => { xemAnh(e.target.files[0]); e.target.value = ''; };
+$('bat').onclick = () => batCam();
+$('tat').onclick = () => doiChe('cam');
+$('may').onchange = e => batCam(e.target.value);
+$('nguong').oninput = e => { nguong = +e.target.value; $('nguong-so').textContent = so(nguong); if (che === 'anh') veAnh(); };
+$('ve-goc').onclick = () => { $('nguong').value = goc; $('nguong').oninput({target: $('nguong')}); };
+$('luu').onclick = () => {
+  const {kq} = ketQua, s = Math.max(1, 1000 / kq.rong), cv = document.createElement('canvas'), lop = document.createElement('canvas');
+  veKhung(lop, kq.rong, kq.cao, kq.dau, s, 1);
+  cv.width = lop.width;
+  cv.height = lop.height;
+  cv.getContext('2d').drawImage($('anh'), 0, 0, cv.width, cv.height);
+  cv.getContext('2d').drawImage(lop, 0, 0);
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/jpeg', .92);
+  a.download = 'ket_qua_mu_bao_ho.jpg';
+  a.click();
+};
+addEventListener('dragover', e => { e.preventDefault(); $('khung').classList.add('keo'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('khung').classList.remove('keo'); });
+addEventListener('drop', e => { e.preventDefault(); $('khung').classList.remove('keo'); xemAnh([...e.dataTransfer.files].find(f => f.type.startsWith('image/'))); });
+addEventListener('paste', e => xemAnh([...e.clipboardData.files].find(f => f.type.startsWith('image/'))));
+addEventListener('resize', () => { if (che === 'anh') veAnh(); });
+
+fetch('/api/thong-tin').then(r => r.json()).then(t => {
+  goc = nguong = t.nguong;
+  $('ve-goc').onclick();
+  $('ds-mau').replaceChildren(...t.mau.map((ten, i) => {
+    const b = document.createElement('button'), h = new Image();
+    h.src = '/mau/' + encodeURIComponent(ten);
+    h.alt = `Ảnh thử ${i + 1}`;
+    b.append(h);
+    b.onclick = async () => { xemAnh(await (await fetch(h.src)).blob()); $('khung').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+    return b;
+  }));
+  $('mau').hidden = che !== 'anh' || !t.mau.length;
+}).catch(() => baoLoi('Không liên lạc được với chương trình. Kiểm tra cửa sổ web.py còn mở không.'));
+}
+</script>
+</body>
+</html>

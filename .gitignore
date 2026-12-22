@@ -1,0 +1,31 @@
+# Thư viện Python cài riêng cho dự án (vài GB, cài lại được)
+.venv/
+venv/
+.uv-cache/
+
+# Dữ liệu: tải hard-hat-detection.zip (1,3 GB) từ Kaggle vào data/, notebook tự cắt ảnh và tạo lại các bảng.
+# Bỏ qua cả thư mục, đừng đưa riêng bang_nhan.csv lên: có file đó mà thiếu ảnh thì notebook không cắt lại.
+data/
+
+# File tạm của Python và Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# File tạm của Word khi đang mở
+~$*
+
+# Mật khẩu, khóa truy cập (ví dụ khóa tải dữ liệu Kaggle)
+.env
+kaggle.json
+
+# Hệ điều hành và phần mềm soạn code
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.spyproject/
+
+# Báo cáo Word: có họ tên, mã sinh viên ở trang bìa
+*.docx
