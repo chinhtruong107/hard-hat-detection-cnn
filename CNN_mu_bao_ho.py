@@ -579,6 +579,37 @@ plt.tight_layout()
 luu_hinh("h4_1_ma_tran_pr")
 
 # %% [markdown]
+# ### Ma trận nhầm lẫn (Confusion Matrix)
+# Hàng là nhãn thật, cột là nhãn mạng đoán, nên các ô trên đường chéo là đoán đúng. Bài toán có 2 lớp nên ma trận có 2 × 2 ô. Màu tô theo tỉ lệ trong từng hàng, vì số người có mũ nhiều gấp 2,5 lần số người không mũ.
+
+# %%
+M = np.array([[kq_cnn["TN"], kq_cnn["FP"]], [kq_cnn["FN"], kq_cnn["TP"]]])
+ti = M / M.sum(axis=1, keepdims=True) * 100
+y_nghia = [["đúng: có mũ", "BÁO NHẦM"], ["BỎ SÓT", "đúng: không mũ"]]
+fig, ax = plt.subplots(figsize=(7.4, 6))
+mau = ax.imshow(ti, cmap="Blues", vmin=0, vmax=100)
+for i in range(2):
+    for j in range(2):
+        chu = "white" if ti[i, j] > 50 else "#191919"
+        ax.text(j, i - 0.08, str(M[i, j]), ha="center", va="center", fontsize=26, fontweight="bold", color=chu)
+        ax.text(j, i + 0.13, f"{ti[i, j]:.1f}%".replace(".", ","), ha="center", va="center", fontsize=13, color=chu)
+        ax.text(j, i + 0.29, y_nghia[i][j], ha="center", va="center", fontsize=10.5, color=chu)
+ax.set_xticks([0, 1], ["CÓ MŨ", "KHÔNG MŨ"], fontsize=11)
+ax.set_yticks([0, 1], ["CÓ MŨ", "KHÔNG MŨ"], fontsize=11)
+ax.set_xlabel("Nhãn dự đoán (Predicted Label)", fontsize=11, labelpad=10)
+ax.set_ylabel("Nhãn thật (True Label)", fontsize=11, labelpad=10)
+ax.set_title("Ma trận nhầm lẫn (Confusion Matrix) trên tập Test", fontsize=13, fontweight="bold", pad=14)
+ax.tick_params(length=0)
+ax.grid(False)
+ax.spines[:].set_visible(False)
+thang = fig.colorbar(mau, ax=ax, fraction=0.046, pad=0.04)
+thang.set_label("% trong hàng (theo nhãn thật)")
+thang.outline.set_visible(False)
+plt.tight_layout()
+luu_hinh("h4_5_ma_tran_nham_lan")
+print(f"Đoán đúng {M[0, 0] + M[1, 1]}/{M.sum()} ảnh · bỏ sót {M[1, 0]} người không mũ · báo nhầm {M[0, 1]} người có mũ")
+
+# %% [markdown]
 # ### Kết quả theo cỡ đầu người và theo kiểu cảnh
 # Cảnh "lẫn" (vừa có người đội mũ vừa có người không) khó gian lận nhất: hai lớp chung nền, chung ánh sáng, nên mạng buộc phải nhìn vào đầu người.
 
