@@ -43,6 +43,10 @@ cd D:\CNN_mu_bao_ho; .\.venv\Scripts\jupyter.exe lab CNN_mu_bao_ho.ipynb
 - Học lại mạng tìm đầu người: `.\.venv\Scripts\python.exe hoc_tim_dau.py` (chạy notebook trước, vì cần bảng chia tập).
 - Dữ liệu gốc: https://www.kaggle.com/datasets/andrewmvd/hard-hat-detection (giấy phép CC0), đã để sẵn trong `data/`.
 
+## Chạy trên Google Colab
+
+Mở https://colab.research.google.com/github/chinhtruong107/hard-hat-detection-cnn/blob/main/CNN_mu_bao_ho.ipynb, chọn **Thời gian chạy → Thay đổi loại thời gian chạy → GPU T4**, rồi **Chạy tất cả**. Ô đầu tiên tự tải code và dữ liệu. Card đồ họa và phiên bản thư viện khác máy này nên mô hình học lại cho số hơi khác báo cáo. Máy ảo bị xóa khi hết phiên, cần giữ gì thì tải về.
+
 ## Khi nộp bài
 
 Không cần nộp `.venv` (rất nặng) và `data/hard-hat-detection.zip` (1,3 GB). Người chấm tải dữ liệu theo link ở trên và cài thư viện theo Phụ lục A của báo cáo.

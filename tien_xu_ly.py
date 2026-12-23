@@ -30,14 +30,16 @@ NOI_RONG = 1.2       # ô vuông cắt rộng hơn khung nhãn 20%
 CANH_NHO_NHAT = 16   # khung có cạnh dài dưới 16 điểm ảnh: mắt người cũng khó phân biệt
 CACH_TRUNG = 6       # hai ảnh khác nhau không quá 6/64 bit dấu vân tay: coi là cùng cảnh
 
-_zip = None
+_zip = {}            # mã tiến trình -> file nén đang mở
 
 
 def _mo_zip():
-    global _zip
-    if _zip is None:
-        _zip = zipfile.ZipFile(FILE_NEN)
-    return _zip
+    """Mỗi tiến trình mở file nén riêng. Trên Linux (Google Colab) tiến trình con nhận luôn file đang mở của
+    tiến trình mẹ; đọc chung thì vị trí đọc của tiến trình này bị tiến trình kia dời đi, ảnh đọc ra bị hỏng."""
+    ma = os.getpid()
+    if ma not in _zip:
+        _zip[ma] = zipfile.ZipFile(FILE_NEN)
+    return _zip[ma]
 
 
 def doc_anh_goc(ten):

@@ -7,6 +7,30 @@
 # Chạy lần lượt từ trên xuống.
 
 # %% [markdown]
+# ## Chỉ dành cho Google Colab
+# Chọn **Thời gian chạy → Thay đổi loại thời gian chạy → GPU T4**, rồi chạy ô dưới. Ô này tải code của dự án và bộ dữ liệu (1,3 GB, không cần tài khoản Kaggle) về máy ảo của Colab. Trên máy mình thì ô này không làm gì.
+
+# %%
+import os
+import subprocess
+import sys
+import urllib.request
+
+if "google.colab" in sys.modules:
+    if not os.path.exists("tien_xu_ly.py"):
+        if not os.path.exists("hard-hat-detection-cnn"):
+            subprocess.run(["git", "clone", "--depth", "1", "https://github.com/chinhtruong107/hard-hat-detection-cnn.git"], check=True)
+        os.chdir("hard-hat-detection-cnn")
+        sys.path.insert(0, os.getcwd())
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "keras==3.16.0"], check=True)      # cùng bản đã lưu các file .keras
+    os.makedirs("data", exist_ok=True)
+    if not os.path.exists("data/hard-hat-detection.zip"):
+        print("Đang tải bộ dữ liệu 1,3 GB...")
+        urllib.request.urlretrieve("https://www.kaggle.com/api/v1/datasets/download/andrewmvd/hard-hat-detection", "data/tam.zip")
+        os.rename("data/tam.zip", "data/hard-hat-detection.zip")      # đổi tên sau khi tải đủ, để lần sau không dùng nhầm file dở
+    print("Xong. Thư mục làm việc:", os.getcwd())
+
+# %% [markdown]
 # ## Bước 0 · Chuẩn bị
 # Keras 3 chạy được trên nhiều nền tính toán. Máy có card đồ họa NVIDIA và PyTorch thì dùng nền `torch` cho nhanh; không có thì dùng nền `jax` như bài thực hành. Phần code còn lại không đổi.
 
